@@ -14,7 +14,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'REMOVED')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['fundev.uz', 'www.fundev.uz', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'fundev.uz,www.fundev.uz,localhost,127.0.0.1,fundev-production-dd8e.up.railway.app').split(',')
 
 # Application definition
 INSTALLED_APPS = [

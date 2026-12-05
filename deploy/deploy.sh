@@ -1,41 +1,49 @@
-#!/bin/bash
-# ==========================================
-# Fundev.uz Quick Deploy / Update Script
-# Usage: ./deploy/deploy.sh
-# ==========================================
+#!/usr/bin/env bash
+set -euo pipefail
 
-set -e
+APP_DIR=/var/www/fundev
+cd "$APP_DIR"
 
-echo "🚀 Starting fundev.uz deployment..."
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Run as root: sudo bash deploy/deploy.sh" >&2
+    exit 1
+fi
 
-cd /var/www/fundev
+git config --global --get-all safe.directory | grep -qx "$APP_DIR" || git config --global --add safe.directory "$APP_DIR"
 
-# Activate virtualenv
-source /var/www/fundev/venv/bin/activate
+if [ ! -f .env ]; then
+    echo "Missing $APP_DIR/.env (copy .env.example and fill it in)." >&2
+    exit 1
+fi
 
-# Pull latest code
-echo "📥 Pulling latest code from Git..."
-git pull origin main
+source "$APP_DIR/venv/bin/activate"
 
-# Install / update requirements
-echo "📦 Installing dependencies..."
-pip install --upgrade pip
-pip install -r requirements.txt
+echo "Pulling latest code..."
+git pull --ff-only origin main
 
-# Run database migrations
-echo "🗄️ Running migrations..."
+echo "Installing dependencies..."
+pip install --quiet --upgrade pip
+pip install --quiet -r requirements.txt
+
+echo "Checking configuration..."
+python manage.py check --deploy
+
+echo "Applying migrations..."
 python manage.py migrate --noinput
 
-# Collect static files
-echo "🎨 Collecting static files..."
-python manage.py collectstatic --noinput
+echo "Syncing official articles..."
+python manage.py seed_fundev_content
 
-# Restart Gunicorn service
-echo "🔄 Restarting Gunicorn service..."
-sudo systemctl restart fundev
+echo "Collecting static files..."
+python manage.py collectstatic --noinput --clear
 
-# Reload Nginx
-echo "🌐 Reloading Nginx..."
-sudo systemctl reload nginx
+mkdir -p media
+chown -R www-data:www-data "$APP_DIR"
+chmod 600 .env
 
-echo "✅ Deployment finished successfully!"
+echo "Restarting services..."
+systemctl restart fundev
+nginx -t
+systemctl reload nginx
+
+echo "Deployment finished."

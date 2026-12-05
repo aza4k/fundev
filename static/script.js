@@ -1,515 +1,529 @@
 'use strict';
 
-// ===== CURSOR =====
-(function() {
-  const cursor = document.getElementById('cursor');
-  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-  let cx = mx, cy = my;
-
-  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-
-  document.querySelectorAll('a, button').forEach(el => {
-    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-  });
-
-  (function loop() {
-    cx += (mx - cx) * 0.18;
-    cy += (my - cy) * 0.18;
-    cursor.style.left = cx + 'px';
-    cursor.style.top = cy + 'px';
-    requestAnimationFrame(loop);
-  })();
-})();
-
-// ===== COUNT-UP =====
-let statsTriggered = false;
-function triggerStats() {
-  if (statsTriggered) return;
-  statsTriggered = true;
-  const els = document.querySelectorAll('[data-count]');
-  els.forEach(el => {
-    const target = parseInt(el.dataset.count);
-    const suffix = target >= 10 ? '+' : '';
-    const duration = 1500;
-    const startTime = performance.now();
-
-    function update(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = progress * (2 - progress);
-      const val = eased * target;
-      el.textContent = Math.floor(val) + (val >= target ? suffix : '');
-      if (progress < 1) requestAnimationFrame(update);
+(function () {
+  const bundleEl = document.getElementById('i18nBundle');
+  let BUNDLE = { ui: {}, cases: {}, posts: {}, article: null };
+  if (bundleEl) {
+    try {
+      BUNDLE = Object.assign(BUNDLE, JSON.parse(bundleEl.textContent));
+    } catch (_) {
+      BUNDLE = { ui: {}, cases: {}, posts: {}, article: null };
     }
-    requestAnimationFrame(update);
+  }
+
+  const LANGS = ['uz', 'ru', 'en'];
+  const DEFAULT_LANG = 'en';
+  let currentLang = document.documentElement.getAttribute('lang') || DEFAULT_LANG;
+  if (!LANGS.includes(currentLang)) currentLang = DEFAULT_LANG;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hooks = [];
+
+  function langPath(lang) {
+    const path = window.location.pathname;
+    const stripped = path.replace(/^\/(uz|ru|en)(?=\/|$)/, '') || '/';
+    if (lang === DEFAULT_LANG) return stripped;
+    return `/${lang}${stripped === '/' ? '/' : stripped}`;
+  }
+
+  function relinkInternal(lang) {
+    document.querySelectorAll('a[href^="/"]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (/^\/(static|media|api)\//.test(href) || href.startsWith('//')) return;
+      const rest = href.replace(/^\/(uz|ru|en)(?=\/|#|$)/, '') || '/';
+      a.setAttribute('href', lang === DEFAULT_LANG ? rest : `/${lang}${rest.startsWith('/') ? rest : '/' + rest}`);
+    });
+  }
+
+  function applyLanguage(lang) {
+    const strings = BUNDLE.ui && BUNDLE.ui[lang];
+    if (!strings) return;
+    currentLang = lang;
+
+    document.documentElement.setAttribute('lang', strings.html_lang || lang);
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      const on = btn.dataset.lang === lang;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const v = strings[el.dataset.i18n];
+      if (v !== undefined) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const v = strings[el.dataset.i18nPlaceholder];
+      if (v !== undefined) el.setAttribute('placeholder', v);
+    });
+
+    document.querySelectorAll('[data-case-id]').forEach((card) => {
+      const d = BUNDLE.cases && BUNDLE.cases[card.dataset.caseId] && BUNDLE.cases[card.dataset.caseId][lang];
+      if (!d) return;
+      card.querySelectorAll('[data-case-field]').forEach((el) => {
+        const v = d[el.dataset.caseField];
+        if (v !== undefined) el.textContent = v;
+      });
+    });
+
+    document.querySelectorAll('[data-post-id]').forEach((card) => {
+      const d = BUNDLE.posts && BUNDLE.posts[card.dataset.postId] && BUNDLE.posts[card.dataset.postId][lang];
+      if (!d) return;
+      card.querySelectorAll('[data-post-field]').forEach((el) => {
+        const v = d[el.dataset.postField];
+        if (v !== undefined) el.textContent = v;
+      });
+    });
+
+    if (BUNDLE.article && BUNDLE.article[lang]) {
+      const a = BUNDLE.article[lang];
+      const title = document.getElementById('articleTitle');
+      const sub = document.getElementById('articleSubtitle');
+      const cat = document.getElementById('articleCategory');
+      const prose = document.getElementById('articleProse');
+      if (title) title.textContent = a.title;
+      if (sub) { sub.textContent = a.subtitle || ''; sub.hidden = !a.subtitle; }
+      if (cat) cat.textContent = a.category;
+      if (prose) prose.innerHTML = a.content;
+      document.title = `${a.title} — FunDev`;
+    } else if (document.body.classList.contains('page-home') && strings.meta_title) {
+      document.title = strings.meta_title;
+    } else if (document.body.classList.contains('page-blog') && strings.blog_all_heading) {
+      document.title = `${strings.blog_all_heading} — FunDev`;
+    }
+
+    const langInput = document.getElementById('formLangInput');
+    if (langInput) langInput.value = lang;
+
+    relinkInternal(lang);
+    hooks.forEach((fn) => fn(lang));
+
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', langPath(lang) + window.location.search + window.location.hash);
+    }
+  }
+
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
   });
-}
 
-// ===== ULTRA SMOOTH SCROLL =====
-(function() {
-  if (window.innerWidth <= 1024) return;
-  const track = document.getElementById('scrollTrack');
-  const sections = Array.from(document.querySelectorAll('.section'));
-  const dots = Array.from(document.querySelectorAll('.sdot'));
-  const navIndicator = document.getElementById('navIndicator');
-  const nav = document.getElementById('nav');
-  const total = sections.length;
-  let currentIdx = 0;
-  let isAnimating = false;
+  const header = document.getElementById('siteHeader');
+  const progressBar = document.getElementById('readProgress');
+  const articleEl = document.querySelector('.article');
 
-  // Activate section
-  function goToSection(idx) {
-    if (idx < 0 || idx >= total) return;
-    
-    currentIdx = idx;
-    isAnimating = true;
-
-    // Move track
-    track.style.transform = `translateY(-${currentIdx * 100}vh)`;
-    track.style.setProperty('--current-index', currentIdx);
-
-    // Toggle theme for navigation
-    nav.classList.toggle('light-theme', currentIdx === 1);
-    document.getElementById('sectionDots').classList.toggle('light-theme', currentIdx === 1);
-
-    // Update active classes
-    sections.forEach((s, i) => {
-      if (i === currentIdx) {
-        s.classList.add('active');
-        // trigger count-up stats if in hero
-        if (i === 0) triggerStats();
-      } else {
-        s.classList.remove('active');
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY;
+      if (header) header.classList.toggle('is-scrolled', y > 8);
+      if (progressBar && articleEl) {
+        const start = articleEl.offsetTop;
+        const total = articleEl.offsetHeight - window.innerHeight;
+        const p = total > 0 ? Math.min(1, Math.max(0, (y - start) / total)) : 0;
+        progressBar.style.transform = `scaleX(${p})`;
       }
     });
-
-    dots.forEach((d, i) => d.classList.toggle('active', i === currentIdx));
-    navIndicator.style.width = ((currentIdx / (total - 1)) * 100) + '%';
-    nav.classList.toggle('compact', currentIdx > 0);
-
-    // Prevent immediate multiple scrolls
-    setTimeout(() => {
-      isAnimating = false;
-    }, 1200); // match css transition time
   }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
-  // Mouse wheel & touch
-  let lastScrollTime = 0;
-  const scrollCooldown = 1500; // 1.5 seconds cooldown between section jumps
-
-  window.addEventListener('wheel', e => {
-    const timeNow = new Date().getTime();
-    if (timeNow - lastScrollTime < scrollCooldown) return;
-    
-    if (e.deltaY > 5) {
-      goToSection(currentIdx + 1);
-      lastScrollTime = timeNow;
-    } else if (e.deltaY < -5) {
-      goToSection(currentIdx - 1);
-      lastScrollTime = timeNow;
-    }
-  }, { passive: true });
-
-  // Touch swipe
-  let touchStartY = 0;
-  window.addEventListener('touchstart', e => {
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-
-  window.addEventListener('touchend', e => {
-    const timeNow = new Date().getTime();
-    if (timeNow - lastScrollTime < scrollCooldown) return;
-
-    const touchEndY = e.changedTouches[0].clientY;
-    const diff = touchStartY - touchEndY;
-    
-    if (diff > 40) {
-      goToSection(currentIdx + 1);
-      lastScrollTime = timeNow;
-    } else if (diff < -40) {
-      goToSection(currentIdx - 1);
-      lastScrollTime = timeNow;
-    }
-  }, { passive: true });
-
-  // Keyboard
-  window.addEventListener('keydown', e => {
-    const timeNow = new Date().getTime();
-    if (timeNow - lastScrollTime < scrollCooldown) return;
-
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-      goToSection(currentIdx + 1);
-      lastScrollTime = timeNow;
-    }
-    if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-      goToSection(currentIdx - 1);
-      lastScrollTime = timeNow;
-    }
-  });
-
-  // Nav clicks
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      goToSection(parseInt(dot.dataset.index));
-      lastScrollTime = new Date().getTime();
-    });
-  });
-
-  document.querySelectorAll('.nav-link[data-section]').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      goToSection(parseInt(link.dataset.section));
-      lastScrollTime = new Date().getTime();
-    });
-  });
-
-  // Support CTA/Scroll buttons
-  document.querySelectorAll('[data-scroll-to]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      goToSection(parseInt(btn.dataset.scrollTo));
-      lastScrollTime = new Date().getTime();
-    });
-  });
-
-  // Init
-  goToSection(0);
-})();
-
-// ===== PLEXUS CONSTELLATION NETWORK =====
-function initPlexus(canvas, baseHue, maxParticles, isLight = false) {
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d', { alpha: false }); // Optimization: no alpha for background
-  maxParticles = maxParticles || 80;
-  let W = 0, H = 0;
-  let nodes = [];
-  let mouseX = -9999, mouseY = -9999;
-  let phase = Math.random() * 6283;
-  let isVisible = false;
-  let gridCache = null;
-
-  const observer = new IntersectionObserver((entries) => {
-    isVisible = entries[0].isIntersecting;
-  }, { threshold: 0.01 });
-  observer.observe(canvas);
-
-  function setSize() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    W = canvas.width = rect.width;
-    H = canvas.height = rect.height;
-    if (W === 0 || H === 0) {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    gridCache = createGridCache();
-    seedNodes();
-  }
-
-  function createGridCache() {
-    const gc = document.createElement('canvas');
-    gc.width = W;
-    gc.height = H;
-    const gctx = gc.getContext('2d');
-    const gridSpacing = 60;
-    gctx.fillStyle = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)';
-    for (let gx = gridSpacing / 2; gx < W; gx += gridSpacing) {
-      for (let gy = gridSpacing / 2; gy < H; gy += gridSpacing) {
-        gctx.beginPath();
-        gctx.arc(gx, gy, 0.8, 0, Math.PI * 2);
-        gctx.fill();
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  if (menuToggle && mobileMenu) {
+    const setMenu = (open) => {
+      mobileMenu.hidden = !open;
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('menu-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    menuToggle.addEventListener('click', () => setMenu(mobileMenu.hidden));
+    mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileMenu.hidden) {
+        setMenu(false);
+        menuToggle.focus();
       }
-    }
-    return gc;
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1100 && !mobileMenu.hidden) setMenu(false);
+    }, { passive: true });
   }
 
-  function seedNodes() {
-    nodes = [];
-    const area = W * H;
-    const count = Math.max(30, Math.min(maxParticles, Math.floor(area / 16000)));
-    for (let i = 0; i < count; i++) {
-      nodes.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
-        radius: Math.random() * 2 + 1.5
+  const navLinks = Array.from(document.querySelectorAll('.nav .nav-link[href*="#"]'));
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    const byId = new Map();
+    navLinks.forEach((a) => {
+      const id = a.getAttribute('href').split('#')[1];
+      const sec = id && document.getElementById(id);
+      if (sec) byId.set(sec, a);
+    });
+    if (byId.size) {
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach((a) => a.classList.remove('is-active'));
+          const link = byId.get(entry.target);
+          if (link) link.classList.add('is-active');
+        });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
+    }
+  }
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('in-view'));
+  }
+
+  const tabs = document.querySelectorAll('.tabs .tab');
+  const cases = document.querySelectorAll('.case');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      let firstShown = true;
+      cases.forEach((c) => {
+        const match = filter === 'all' || c.dataset.category === filter;
+        c.classList.toggle('is-hidden', !match);
+        c.classList.toggle('case--featured', match && firstShown && filter === 'all');
+        if (match) {
+          c.classList.add('in-view');
+          firstShown = false;
+        }
+      });
+    });
+  });
+
+  (function initBuilder() {
+    const canvas = document.getElementById('builderGraphCanvas');
+    const toggles = Array.from(document.querySelectorAll('.mod-toggle'));
+    if (!canvas || !toggles.length) return;
+
+    const daysOut = document.getElementById('bldDaysVal');
+    const countOut = document.getElementById('bldCountVal');
+    const applyBtn = document.getElementById('bldApplyBtn');
+    const ctx = canvas.getContext('2d');
+
+    const META = {
+      web: { days: 7, color: '#8b89ff' },
+      bot: { days: 4, color: '#38bdf8' },
+      app: { days: 12, color: '#c084fc' },
+      ai: { days: 6, color: '#a5a4ff' },
+      crm: { days: 8, color: '#818cf8' },
+      pay: { days: 3, color: '#60a5fa' },
+      ui: { days: 4, color: '#f0abfc' },
+      i18n: { days: 2, color: '#93c5fd' },
+    };
+
+    const active = new Set(['web', 'bot', 'ai', 'ui']);
+    let nodes = [];
+    let W = 0;
+    let H = 0;
+    let dragged = null;
+    let visible = true;
+
+    const label = (id) => {
+      const s = BUNDLE.ui[currentLang] || {};
+      return s[`bld_mod_${id}`] || id.toUpperCase();
+    };
+
+    function daysUnit(n, fallback) {
+      if (currentLang === 'ru') {
+        const m10 = n % 10;
+        const m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return 'день';
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
+        return 'дней';
+      }
+      if (currentLang === 'en') return n === 1 ? 'day' : 'days';
+      return fallback || 'kun';
+    }
+
+    function halfWidth(id) {
+      ctx.font = '600 12px Outfit, Onest, sans-serif';
+      return (ctx.measureText(label(id)).width + 26) / 2;
+    }
+    const clampX = (x, id) => {
+      const h = halfWidth(id) + 6;
+      return Math.max(h, Math.min(W - h, x));
+    };
+
+    function layout() {
+      const ids = Array.from(active);
+      const cx = W / 2;
+      const cy = H / 2;
+      const rx = Math.min(W * 0.36, 190);
+      const ry = Math.min(H * 0.36, 140);
+      const prev = new Map(nodes.map((n) => [n.id, n]));
+      nodes = ids.map((id, i) => {
+        const a = (Math.PI * 2 * i) / Math.max(1, ids.length) - Math.PI / 2;
+        const old = prev.get(id);
+        const tx = clampX(cx + Math.cos(a) * rx, id);
+        let ty = cy + Math.sin(a) * ry;
+        if (Math.abs(tx - cx) < halfWidth(id) + 34 && Math.abs(ty - cy) < 54) {
+          ty = cy + (Math.cos(a) > 0 ? -1 : 1) * 54;
+        }
+        return {
+          id,
+          x: old ? old.x : cx,
+          y: old ? old.y : cy,
+          tx,
+          ty,
+          color: META[id].color,
+        };
+      });
+
+      const total = ids.reduce((sum, id) => sum + (META[id] ? META[id].days : 4), 0) || 3;
+      const s = BUNDLE.ui[currentLang] || {};
+      if (daysOut) daysOut.textContent = `${total} ${daysUnit(total, s.bld_days_unit)}`;
+      if (countOut) countOut.textContent = String(ids.length);
+    }
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(200, r.width);
+      H = Math.max(260, r.height);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layout();
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    toggles.forEach((btn) => {
+      const id = btn.dataset.mod;
+      const sync = () => {
+        const on = active.has(id);
+        btn.classList.toggle('is-selected', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      };
+      sync();
+      btn.addEventListener('click', () => {
+        if (active.has(id)) {
+          if (active.size > 1) active.delete(id);
+        } else {
+          active.add(id);
+        }
+        sync();
+        layout();
+      });
+    });
+
+    const pointerPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      const p = pointerPos(e);
+      dragged = nodes.find((n) => Math.abs(p.x - n.x) < halfWidth(n.id) && Math.abs(p.y - n.y) < 18) || null;
+      if (dragged) {
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragged) return;
+      const p = pointerPos(e);
+      dragged.tx = clampX(p.x, dragged.id);
+      dragged.ty = Math.max(24, Math.min(H - 24, p.y));
+    });
+    const endDrag = () => {
+      dragged = null;
+      canvas.style.cursor = '';
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => {
+        const msg = document.getElementById('fMessage');
+        const srv = document.getElementById('fService');
+        if (srv) srv.value = 'Custom Bundle';
+        if (msg) msg.value = Array.from(active).map(label).join(', ');
+        const contact = document.getElementById('contact');
+        if (contact) contact.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        const name = document.getElementById('fName');
+        if (name) setTimeout(() => name.focus({ preventScroll: true }), reducedMotion ? 0 : 600);
       });
     }
-  }
 
-  function render() {
-    if (!isVisible) {
-      requestAnimationFrame(render);
-      return;
+    hooks.push(layout);
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries.some((e) => e.isIntersecting);
+      }, { rootMargin: '100px 0px' }).observe(canvas);
     }
-    
-    // Background color based on theme
-    ctx.fillStyle = isLight ? '#f8f8f8' : '#050505'; 
-    ctx.fillRect(0, 0, W, H);
 
-    if (gridCache) ctx.drawImage(gridCache, 0, 0);
+    let t = 0;
+    (function draw() {
+      requestAnimationFrame(draw);
+      if (!visible || document.hidden) return;
+      t += reducedMotion ? 0 : 0.016;
+      ctx.clearRect(0, 0, W, H);
 
-    phase += 0.004;
+      const cx = W / 2;
+      const cy = H / 2;
 
-    // --- Layer 2: Radial glow ---
-    const grd = ctx.createRadialGradient(W * 0.5, H * 0.5, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.55);
-    grd.addColorStop(0, isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.05)');
-    grd.addColorStop(1, isLight ? 'rgba(248,248,248,0)' : 'rgba(5,5,5,0)');
-    ctx.fillStyle = grd;
-    ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      for (let gx = 24; gx < W; gx += 28) {
+        for (let gy = 24; gy < H; gy += 28) ctx.fillRect(gx, gy, 1.2, 1.2);
+      }
 
-    // --- Layer 3: Moving particles ---
-    const n = nodes.length;
-    const linkDist = 160;
-    const mouseDist = 220;
+      nodes.forEach((n, i) => {
+        n.x += (n.tx - n.x) * 0.12;
+        n.y += (n.ty - n.y) * 0.12;
+        const mx = (cx + n.x) / 2 + Math.sin(t + i) * 10;
+        const my = (cy + n.y) / 2 + Math.cos(t + i) * 10;
 
-    ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(139, 137, 255, 0.32)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.quadraticCurveTo(mx, my, n.x, n.y);
+        ctx.stroke();
 
-    for (let i = 0; i < n; i++) {
-      const a = nodes[i];
-      a.x += a.vx;
-      a.y += a.vy;
-      if (a.x < 0 || a.x > W) a.vx *= -1;
-      if (a.y < 0 || a.y > H) a.vy *= -1;
-      a.x = Math.max(0, Math.min(W, a.x));
-      a.y = Math.max(0, Math.min(H, a.y));
+        const p = (t * 0.5 + i * 0.21) % 1;
+        const q = 1 - p;
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(q * q * cx + 2 * q * p * mx + p * p * n.x, q * q * cy + 2 * q * p * my + p * p * n.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
 
+      ctx.fillStyle = 'rgba(110, 108, 254, 0.22)';
       ctx.beginPath();
-      ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
-      ctx.fillStyle = isLight ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.45)';
+      ctx.arc(cx, cy, 40, 0, Math.PI * 2);
       ctx.fill();
 
-      for (let j = i + 1; j < n; j++) {
-        const b = nodes[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const distSq = dx * dx + dy * dy; // Avoid sqrt where possible
-        if (distSq < linkDist * linkDist) {
-          const dist = Math.sqrt(distSq);
-          const opacity = (1 - dist / linkDist) * 0.35;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = isLight ? `rgba(0,0,0,${opacity * 0.4})` : `rgba(255,255,255,${opacity})`;
-          ctx.stroke();
-        }
-      }
+      ctx.fillStyle = '#6e6cfe';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 11px Outfit, Onest, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('FunDev', cx, cy);
 
-      const mdx = a.x - mouseX;
-      const mdy = a.y - mouseY;
-      const mDistSq = mdx * mdx + mdy * mdy;
-      if (mDistSq < mouseDist * mouseDist) {
-        const mDist = Math.sqrt(mDistSq);
-        const opacity = (1 - mDist / mouseDist) * 0.55;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(mouseX, mouseY);
-        ctx.strokeStyle = isLight ? `rgba(0,0,0,${opacity * 0.5})` : `rgba(255,255,255,${opacity})`;
+      nodes.forEach((n) => {
+        const hw = halfWidth(n.id);
+        roundRect(n.x - hw, n.y - 16, hw * 2, 32, 16);
+        ctx.fillStyle = 'rgba(15, 18, 36, 0.96)';
+        ctx.fill();
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 1.2;
         ctx.stroke();
-      }
-    }
-
-    requestAnimationFrame(render);
-  }
-
-  // Throttle mousemove for canvas
-  let lastMouseMove = 0;
-  document.addEventListener('mousemove', e => {
-    const now = performance.now();
-    if (now - lastMouseMove < 16) return;
-    lastMouseMove = now;
-    
-    if (!isVisible) return;
-    const rect = canvas.getBoundingClientRect();
-    mouseX = e.clientX - rect.left;
-    mouseY = e.clientY - rect.top;
-  });
-
-  window.addEventListener('resize', () => {
-    clearTimeout(window.resizeTimer);
-    window.resizeTimer = setTimeout(setSize, 200);
-  });
-  
-  setSize();
-  render();
-}
-
-// ===== INTERACTIVE SERVICES TABS =====
-(function() {
-  const tabItems = document.querySelectorAll('.services-nav-item');
-  const panels = document.querySelectorAll('.services-panel');
-  let activeIndex = 0;
-  let cycleTimer = null;
-  let isPaused = false;
-
-  function activateTab(index) {
-    activeIndex = index;
-    tabItems.forEach((el, i) => el.classList.toggle('active', i === index));
-    panels.forEach((p, i) => {
-      const target = tabItems[index].dataset.target;
-      p.classList.toggle('active', p.dataset.panel === target);
-    });
-  }
-
-  function nextTab() {
-    activateTab((activeIndex + 1) % tabItems.length);
-  }
-
-  function startCycle() {
-    stopCycle();
-    cycleTimer = setInterval(() => {
-      if (!isPaused) nextTab();
-    }, 3500);
-  }
-
-  function stopCycle() {
-    if (cycleTimer) {
-      clearInterval(cycleTimer);
-      cycleTimer = null;
-    }
-  }
-
-  // Hover interaction
-  tabItems.forEach((item, i) => {
-    item.addEventListener('mouseenter', () => {
-      isPaused = true;
-      activateTab(i);
-    });
-  });
-
-  // Resume cycling when mouse leaves the entire services nav area
-  const navList = document.querySelector('.services-nav-list');
-  if (navList) {
-    navList.addEventListener('mouseleave', () => {
-      isPaused = false;
-      startCycle(); // restart timer fresh
-    });
-  }
-
-  // Boot
-  activateTab(0);
-  startCycle();
-})();
-
-// ===== BOOT ALL CANVASES =====
-(function() {
-  if (window.innerWidth <= 1024) return;
-  initPlexus(document.getElementById('heroCanvas'), 240, 80, false);
-  initPlexus(document.getElementById('servicesCanvas'), 265, 70, true);
-  initPlexus(document.getElementById('teamCanvas'), 250, 75, false);
-  initPlexus(document.getElementById('blogCanvas'), 240, 70, false);
-  initPlexus(document.getElementById('contactCanvas'), 280, 60, false);
-})();
-
-
-
-// ===== MOBILE NAV HAMBURGER =====
-(function() {
-  const nav = document.getElementById('nav');
-  if (!nav) return;
-
-  // Inject hamburger button
-  const hamburger = document.createElement('button');
-  hamburger.className = 'nav-hamburger';
-  hamburger.setAttribute('aria-label', 'Toggle menu');
-  hamburger.innerHTML = '<span></span><span></span><span></span>';
-
-  // Inject mobile overlay
-  const overlay = document.createElement('div');
-  overlay.className = 'nav-mobile-overlay';
-  overlay.innerHTML = `
-    <a href="#s-hero" class="nav-link" data-mobile-section="0">Home</a>
-    <a href="#s-services" class="nav-link" data-mobile-section="1">Services</a>
-    <a href="#s-team" class="nav-link" data-mobile-section="2">Team</a>
-    <a href="#s-blog" class="nav-link" data-mobile-section="3">Blog</a>
-    <a href="#s-contact" class="nav-link" data-mobile-section="4">Contact</a>
-  `;
-  document.body.appendChild(overlay);
-
-  // Only show hamburger on mobile
-  function checkMobile() {
-    if (window.innerWidth <= 1024) {
-      if (!nav.querySelector('.nav-hamburger')) {
-        nav.appendChild(hamburger);
-      }
-    } else {
-      hamburger.remove();
-      overlay.classList.remove('open');
-      hamburger.classList.remove('open');
-    }
-  }
-  checkMobile();
-  window.addEventListener('resize', checkMobile);
-
-  hamburger.addEventListener('click', () => {
-    const isOpen = overlay.classList.toggle('open');
-    hamburger.classList.toggle('open', isOpen);
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-  });
-
-  // Mobile nav links close overlay and scroll to section
-  overlay.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      overlay.classList.remove('open');
-      hamburger.classList.remove('open');
-      document.body.style.overflow = '';
-      const sectionId = link.getAttribute('href');
-      const target = document.querySelector(sectionId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  });
-})();
-
-// ===== MOBILE SCROLL ANIMATIONS via IntersectionObserver =====
-(function() {
-  if (window.innerWidth > 1024) return; // Desktop uses custom scroll system
-  
-  const animChildren = document.querySelectorAll('.anim-child');
-  // Force visible immediately on mobile (CSS already handles this, but reset any inline styles)
-  animChildren.forEach(el => {
-    el.style.opacity = '';
-    el.style.transform = '';
-  });
-
-  // Make sections "active" when scrolled into view (for count-up etc.)
-  const sections = document.querySelectorAll('.section');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('active');
-        if (entry.target.dataset.index === '0') {
-          triggerStats();
-        }
-      }
-    });
-  }, { threshold: 0.3 });
-
-  sections.forEach(s => observer.observe(s));
-})();
-
-// ===== MOBILE TAP TO REVEAL MEMBER CARD DETAILS =====
-(function() {
-  function initTapCards() {
-    if (window.innerWidth > 1024) return;
-    const cards = document.querySelectorAll('.member-card');
-    cards.forEach(card => {
-      card.addEventListener('click', function(e) {
-        // Don't toggle if clicking on a link inside
-        if (e.target.closest('a')) return;
-        const isOpen = card.classList.contains('tapped');
-        // Close all others
-        cards.forEach(c => c.classList.remove('tapped'));
-        // Toggle current
-        if (!isOpen) card.classList.add('tapped');
+        ctx.fillStyle = '#f3f4fa';
+        ctx.font = '600 12px Outfit, Onest, sans-serif';
+        ctx.fillText(label(n.id), n.x, n.y + 0.5);
       });
+    })();
+  })();
+
+  (function initForm() {
+    const form = document.getElementById('projectBriefForm');
+    if (!form) return;
+    const btn = document.getElementById('briefSubmitBtn');
+    const btnLabel = btn ? btn.querySelector('[data-i18n="form_submit"]') : null;
+    const feedback = document.getElementById('formFeedback');
+    const required = ['name', 'contact', 'message'];
+
+    const show = (kind, text) => {
+      feedback.className = `form-feedback ${kind}`;
+      feedback.textContent = text;
+    };
+
+    required.forEach((n) => {
+      const el = form.elements[n];
+      if (el) el.addEventListener('input', () => el.closest('.field').classList.remove('has-error'));
     });
-  }
-  // Run on load
-  initTapCards();
-  // Re-run on resize in case of orientation change
-  window.addEventListener('resize', initTapCards);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const s = BUNDLE.ui[currentLang] || {};
+      const payload = {
+        name: form.elements.name.value.trim(),
+        contact: form.elements.contact.value.trim(),
+        company: form.elements.company ? form.elements.company.value.trim() : '',
+        service: form.elements.service ? form.elements.service.value : '',
+        message: form.elements.message.value.trim(),
+        website: form.elements.website ? form.elements.website.value : '',
+        lang: currentLang,
+      };
+
+      const missing = required.filter((n) => !payload[n]);
+      required.forEach((n) => form.elements[n].closest('.field').classList.toggle('has-error', missing.includes(n)));
+      if (missing.length) {
+        show('err', s.form_error || 'Required fields missing.');
+        form.elements[missing[0]].focus();
+        return;
+      }
+
+      const csrf = form.querySelector('input[name="csrfmiddlewaretoken"]');
+      if (btn) btn.disabled = true;
+      if (btnLabel) btnLabel.textContent = s.form_sending || '…';
+      feedback.className = 'form-feedback';
+
+      try {
+        const res = await fetch(form.getAttribute('action') || '/api/contact/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf ? csrf.value : '' },
+          body: JSON.stringify(payload),
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) { data = {}; }
+        if (res.ok && data.ok) {
+          show('ok', data.message || s.form_success);
+          form.reset();
+          const langInput = document.getElementById('formLangInput');
+          if (langInput) langInput.value = currentLang;
+        } else {
+          show('err', data.error || s.form_error || 'Error');
+        }
+      } catch (_) {
+        show('err', s.form_error || 'Error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (btnLabel) btnLabel.textContent = s.form_submit || 'Submit';
+      }
+    });
+  })();
 })();

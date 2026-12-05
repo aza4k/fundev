@@ -1,29 +1,30 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
 
-# Environment
 .env
+.env.*
+!.env.example
 .venv/
-env/
 venv/
+env/
 
-# Database
 db.sqlite3
 db.sqlite3-journal
+*.sqlite3
 
-# Media & Static
 media/
-static/assets/
+staticfiles/
 
-# IDE/System
+*.log
+*.sock
+
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
 .gemini/
-graphify-out/
 GEMINI.md
-.env.example
+graphify-out/
+.claude/
+tools/

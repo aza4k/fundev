@@ -1,394 +1,481 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>fundev — Premium IT Company in Karakalpakstan | Software & AI Solutions</title>
-  <meta name="description" content="fundev is the leading premium IT company in Karakalpakstan, specializing in high-performance web applications, native mobile development, and AI solutions. We represent the top software engineering team in Nukus and Karakalpakstan."/>
-  <link rel="canonical" href="https://fundev.uz/"/>
-  <link rel="preload" href="{% static 'style.css' %}?v=3.0" as="style">
-  <link rel="preload" href="{% static 'images/logo-og.png' %}" as="image">
-  
-  <!-- Open Graph -->
-  <meta property="og:title" content="fundev — Premium IT Company in Karakalpakstan"/>
-  <meta property="og:description" content="The leading IT company in Karakalpakstan building high-performance web apps, mobile platforms, and AI solutions."/>
+
+{% block seo %}
+  <link rel="canonical" href="https://fundev.uz/{% if lang != 'en' %}{{ lang }}/{% endif %}"/>
+  <link rel="alternate" hreflang="uz" href="https://fundev.uz/uz/"/>
+  <link rel="alternate" hreflang="ru" href="https://fundev.uz/ru/"/>
+  <link rel="alternate" hreflang="en" href="https://fundev.uz/"/>
+  <link rel="alternate" hreflang="x-default" href="https://fundev.uz/"/>
   <meta property="og:type" content="website"/>
-  <meta property="og:url" content="https://fundev.uz/"/>
-  <meta property="og:image" content="{% static 'images/logo-og.png' %}"/>
-  <link rel="icon" type="image/png" href="{% static 'images/logo-og.png' %}"/>
+  <meta property="og:title" content="{{ t.meta_title }}"/>
+  <meta property="og:description" content="{{ t.meta_desc }}"/>
+  <meta property="og:url" content="https://fundev.uz/{% if lang != 'en' %}{{ lang }}/{% endif %}"/>
+  <meta property="og:image" content="https://fundev.uz{% static 'images/logo-og.png' %}"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+{% endblock %}
 
-  <!-- JSON-LD for Organization -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "fundev",
-    "url": "https://fundev.uz/",
-    "logo": "https://fundev.uz{% static 'images/logo-og.png' %}",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+998-91-391-18-01",
-      "contactType": "sales",
-      "areaServed": "UZ",
-      "availableLanguage": ["Uzbek", "Russian", "English"]
-    },
-    "sameAs": [
-      "https://github.com/aza4k",
-      "https://t.me/fundevuz"
-    ]
-  }
-  </script>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
-  <link rel="stylesheet" href="{% static 'style.css' %}?v=3.0"/>
-</head>
-<body>
+{% block body_class %}page-home{% endblock %}
+{% block home_href %}#hero{% endblock %}
 
-  <!-- Cursor -->
-  <div class="cursor" id="cursor"></div>
+{% block content %}
+  <section class="hero" id="hero">
+    <picture class="hero-art">
+      <source media="(max-width: 980px)" srcset="{% static 'images/hero/hero-tall.webp' %}" width="900" height="1125"/>
+      <img src="{% static 'images/hero/hero-wide.webp' %}" width="1920" height="1080" fetchpriority="high" decoding="async"
+           alt="FunDev studio — low-poly 3D island with the FunDev fox coding on a laptop"/>
+    </picture>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="hero-pills">
+          <span class="pill"><strong>●</strong> <span data-i18n="hero_badge">{{ t.hero_badge }}</span></span>
+          <span class="pill pill--sky"><strong>&lt;/&gt;</strong> Web · Android · iOS</span>
+        </div>
 
-  <!-- Nav -->
-  <nav class="nav" id="nav">
-    <div class="nav-logo">fundev</div>
-    <div class="nav-links">
-      <a href="#s-hero" class="nav-link" data-section="0">Home</a>
-      <a href="#s-services" class="nav-link" data-section="1">Services</a>
-      <a href="#s-team" class="nav-link" data-section="2">Team</a>
-      <a href="#s-blog" class="nav-link" data-section="3">Blog</a>
-      <a href="#s-contact" class="nav-link" data-section="4">Contact</a>
+        <h1 class="hero-title">
+          <span data-i18n="hero_headline_1">{{ t.hero_headline_1 }}</span>
+          <span class="accent" data-i18n="hero_headline_accent">{{ t.hero_headline_accent }}</span>
+          <span data-i18n="hero_headline_2">{{ t.hero_headline_2 }}</span>
+        </h1>
+
+        <p class="hero-lead" data-i18n="hero_lead">{{ t.hero_lead }}</p>
+
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary btn-lg">
+            <span data-i18n="hero_cta_primary">{{ t.hero_cta_primary }}</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#work" class="btn btn-ghost btn-lg">
+            <span data-i18n="nav_work">{{ t.nav_work }}</span>
+          </a>
+        </div>
+      </div>
     </div>
-    <div class="nav-dot-track">
-      <div class="nav-dot-indicator" id="navIndicator"></div>
+  </section>
+
+  <section class="numbers" aria-label="FunDev in numbers">
+    <div class="container">
+      <dl class="stats reveal">
+        <div class="stat">
+          <dt class="stat-label" data-i18n="stat_1_label">{{ t.stat_1_label }}</dt>
+          <dd class="stat-value" data-i18n="stat_1_val">{{ t.stat_1_val }}</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label" data-i18n="stat_2_label">{{ t.stat_2_label }}</dt>
+          <dd class="stat-value" data-i18n="stat_2_val">{{ t.stat_2_val }}</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label" data-i18n="stat_3_label">{{ t.stat_3_label }}</dt>
+          <dd class="stat-value" data-i18n="stat_3_val">{{ t.stat_3_val }}</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label" data-i18n="stat_4_label">{{ t.stat_4_label }}</dt>
+          <dd class="stat-value" data-i18n="stat_4_val">{{ t.stat_4_val }}</dd>
+        </div>
+      </dl>
     </div>
-  </nav>
+  </section>
 
-  <!-- Section dots -->
-  <div class="section-dots" id="sectionDots">
-    <button class="sdot active" data-index="0" aria-label="Home"></button>
-    <button class="sdot" data-index="1" aria-label="Services"></button>
-    <button class="sdot" data-index="2" aria-label="Team"></button>
-    <button class="sdot" data-index="3" aria-label="Blog"></button>
-    <button class="sdot" data-index="4" aria-label="Contact"></button>
-  </div>
+  <section class="section" id="services">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow" data-i18n="srv_kicker">{{ t.srv_kicker }}</span>
+        <h2 class="section-title" data-i18n="srv_title">{{ t.srv_title }}</h2>
+        <p class="section-sub" data-i18n="srv_subtitle">{{ t.srv_subtitle }}</p>
+      </header>
 
-  <!-- Scroll container -->
-  <div class="scroll-container" id="scrollContainer">
-    <div class="scroll-track" id="scrollTrack">
+      <div class="services-grid">
+        <article class="service-card service-card--wide reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8M12 18v3"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="srv_1_title">{{ t.srv_1_title }}</h3>
+          <p class="service-desc" data-i18n="srv_1_desc">{{ t.srv_1_desc }}</p>
+          <ul class="chips"><li>Python</li><li>Django</li><li>React</li><li>PostgreSQL</li></ul>
+        </article>
 
-    <!-- 0. HERO -->
-    <section class="section s-hero" id="s-hero" data-index="0">
-      <canvas class="section-canvas" id="heroCanvas"></canvas>
-      <div class="section-bg-glow" style="--section-index: 0;">
-        <div class="bg-blob blob-hero-1"></div>
-        <div class="bg-blob blob-hero-2"></div>
+        <article class="service-card service-card--wide reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M9 13v2M15 13v2"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="srv_2_title">{{ t.srv_2_title }}</h3>
+          <p class="service-desc" data-i18n="srv_2_desc">{{ t.srv_2_desc }}</p>
+          <ul class="chips"><li>Telegram Bot</li><li>AI Chatbots</li><li>24/7</li></ul>
+        </article>
+
+        <article class="service-card reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="srv_3_title">{{ t.srv_3_title }}</h3>
+          <p class="service-desc" data-i18n="srv_3_desc">{{ t.srv_3_desc }}</p>
+          <ul class="chips"><li>iOS</li><li>Android</li><li>Flutter</li></ul>
+        </article>
+
+        <article class="service-card reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.59 7.59"/><circle cx="11" cy="11" r="2"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="srv_4_title">{{ t.srv_4_title }}</h3>
+          <p class="service-desc" data-i18n="srv_4_desc">{{ t.srv_4_desc }}</p>
+          <ul class="chips"><li>Figma</li><li>UI/UX</li><li>Branding</li></ul>
+        </article>
+
+        <article class="service-card reveal">
+          <div class="service-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3 class="service-title" data-i18n="srv_5_title">{{ t.srv_5_title }}</h3>
+          <p class="service-desc" data-i18n="srv_5_desc">{{ t.srv_5_desc }}</p>
+          <ul class="chips"><li>GIS Maps</li><li>Security</li><li>Analytics</li></ul>
+        </article>
       </div>
-      <div class="hero-body">
-        <div class="hero-tag anim-child">Premium IT Company</div>
-        <h1 class="hero-name anim-child">fun<span class="accent">dev</span></h1>
-        <p class="hero-sub anim-child">We build high-performance web platforms, native mobile applications, and intelligent AI solutions for ambitious businesses worldwide.</p>
-        
-        <div class="hero-actions anim-child">
-          <a href="#s-contact" class="cta-button" data-scroll-to="4">
-            <span>Let's build together</span>
-            <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="work">
+    <div class="container">
+      <div class="section-head section-head--row reveal">
+        <div>
+          <span class="eyebrow" data-i18n="work_kicker">{{ t.work_kicker }}</span>
+          <h2 class="section-title" data-i18n="work_title">{{ t.work_title }}</h2>
+          <p class="section-sub" data-i18n="work_subtitle">{{ t.work_subtitle }}</p>
+        </div>
+        <div class="tabs" role="group" aria-label="Filter">
+          <button type="button" class="tab is-active" data-filter="all" aria-pressed="true" data-i18n="work_filter_all">{{ t.work_filter_all }}</button>
+          <button type="button" class="tab" data-filter="ai" aria-pressed="false" data-i18n="work_filter_ai">{{ t.work_filter_ai }}</button>
+          <button type="button" class="tab" data-filter="geo" aria-pressed="false" data-i18n="work_filter_geo">{{ t.work_filter_geo }}</button>
+          <button type="button" class="tab" data-filter="sec" aria-pressed="false" data-i18n="work_filter_sec">{{ t.work_filter_sec }}</button>
+        </div>
+      </div>
+
+      <div class="cases">
+        {% for c in cases %}
+        <article class="case{% if forloop.first %} case--featured{% endif %} reveal" data-case-id="{{ c.id }}" data-category="{{ c.filter }}">
+          <a href="{{ lp }}/blog/{{ c.slug }}/" class="case-media" tabindex="-1" aria-hidden="true">
+            <img src="{% static c.image %}" alt="" loading="lazy" width="1280" height="720"/>
           </a>
-        </div>
-
-        <div class="hero-scroll anim-child">
-          <span>scroll</span>
-          <div class="scroll-line"></div>
-        </div>
-      </div>
-      <div class="hero-stats">
-        <div class="hstat anim-child"><strong data-count="4">0</strong><span>Experts</span></div>
-        <div class="hstat anim-child"><strong data-count="12">0</strong><span>Projects Shipped</span></div>
-        <div class="hstat anim-child"><strong data-count="3">0</strong><span>Years Active</span></div>
-      </div>
-    </section>
-
-    <!-- 1. SERVICES -->
-    <section class="section s-services" id="s-services" data-index="1">
-      <canvas class="section-canvas" id="servicesCanvas"></canvas>
-      <div class="section-bg-glow" style="--section-index: 1;">
-        <div class="bg-blob blob-services-1"></div>
-        <div class="bg-blob blob-services-2"></div>
-      </div>
-      <div class="services-interactive-body">
-        
-        <!-- Left Side: Interactive Large We Selectors -->
-        <div class="services-left-nav anim-child">
-          <div class="label">Our Expertise</div>
-          <div class="services-nav-list">
-            
-            <div class="services-nav-item active" data-target="design">
-              <span class="sn-num">01 //</span>
-              <h2 class="sn-title">WE DESIGN</h2>
+          <div class="case-body">
+            <div class="case-meta">
+              <span class="badge badge--award">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg>
+                <span data-case-field="award">{{ c.award }}</span>
+              </span>
+              <span class="case-year">{{ c.year }}</span>
             </div>
-            
-            <div class="services-nav-item" data-target="build">
-              <span class="sn-num">02 //</span>
-              <h2 class="sn-title">WE BUILD</h2>
-            </div>
-            
-            <div class="services-nav-item" data-target="ship">
-              <span class="sn-num">03 //</span>
-              <h2 class="sn-title">WE SHIP</h2>
-            </div>
-
-          </div>
-          <p class="services-nav-note">Hover over our core workflows to explore our capabilities in detail.</p>
-        </div>
-
-        <!-- Right Side: Dynamic Content Display Panel -->
-        <div class="services-right-display anim-child">
-          <div class="services-display-wrapper">
-            
-            <!-- Panel 1: Design -->
-            <div class="services-panel active" data-panel="design">
-              <div class="sp-subheader">// VISUAL & BRAND IDENTITY TACTICS</div>
-              <h3 class="sp-title">High-End UI/UX & Branding</h3>
-              <p class="sp-desc">We craft beautiful design systems, premium logos, high-fidelity prototypes, and fluid interface architectures. Every screen is engineered to establish trust and drive absolute engagement.</p>
-              <div class="sp-tags">
-                <span>[Figma]</span>
-                <span>[UI/UX]</span>
-                <span>[Branding]</span>
-                <span>[Design Systems]</span>
-                <span>[Photoshop]</span>
-              </div>
-            </div>
-
-            <!-- Panel 2: Build -->
-            <div class="services-panel" data-panel="build">
-              <div class="sp-subheader">// PRODUCTION-GRADE CODE ARCHITECTURE</div>
-              <h3 class="sp-title">Web & Mobile Apps</h3>
-              <p class="sp-desc">Scalable, bespoke web applications and platforms constructed using secure **Django**, **Python**, and highly responsive **React.js** frontends. Responsive native **iOS & Android** mobile applications crafted for raw speed.</p>
-              <div class="sp-tags">
-                <span>[React.js]</span>
-                <span>[Django]</span>
-                <span>[Python]</span>
-                <span>[iOS]</span>
-                <span>[Android]</span>
-                <span>[Flutter]</span>
-              </div>
-            </div>
-
-            <!-- Panel 3: Ship -->
-            <div class="services-panel" data-panel="ship">
-              <div class="sp-subheader">// INTELLIGENT DEPLOYMENT & LOGIC</div>
-              <h3 class="sp-title">AI & Process Automations</h3>
-              <p class="sp-desc">Advanced pipelines featuring custom LLM (Large Language Model) integrations, automated workflows, intelligent agents, predictive model layers, and ultra-reliable third-party API configurations.</p>
-              <div class="sp-tags">
-                <span>[AI/ML]</span>
-                <span>[LLMs]</span>
-                <span>[Python]</span>
-                <span>[APIs]</span>
-                <span>[Cloud]</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 2. TEAM -->
-    <section class="section s-team" id="s-team" data-index="2">
-      <canvas class="section-canvas" id="teamCanvas"></canvas>
-      <div class="section-bg-glow" style="--section-index: 2;">
-        <div class="bg-blob blob-team-1"></div>
-        <div class="bg-blob blob-team-2"></div>
-      </div>
-      <div class="team-body">
-        <div class="team-header anim-child">
-          <div class="label">The People</div>
-          <h2 class="team-title">Meet our <span class="accent">crew</span></h2>
-        </div>
-
-        <div class="team-grid">
-          
-          <!-- Member 1 -->
-          <div class="member-card anim-child">
-            <span class="mc-index">01</span>
-            <div class="mc-photo-wrap">
-              <img src="{% static 'images/Azamat.webp' %}" alt="Azamat Duysenbaev" class="mc-photo" loading="lazy">
-            </div>
-            <div class="mc-overlay"></div>
-            <div class="mc-info">
-              <div class="mc-meta">
-                <h3 class="mc-name">Azamat Dúysenbaev</h3>
-                <p class="mc-role">Backend Developer & AI Engineer</p>
-              </div>
-              <div class="mc-detail">
-                <div class="mc-tech">
-                  <span>Python</span><span>Django</span><span>AI/ML</span>
-                </div>
-                <div class="mc-links">
-                  <a href="https://github.com/aza4k" target="_blank" rel="noopener" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                  </a>
-                  <a href="https://t.me/thedurev" target="_blank" rel="noopener" aria-label="Telegram">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                  </a>
-                </div>
+            <span class="case-domain" data-case-field="domain">{{ c.domain }}</span>
+            <h3 class="case-title">
+              <a href="{{ lp }}/blog/{{ c.slug }}/" data-case-field="title">{{ c.title }}</a>
+            </h3>
+            <p class="case-summary" data-case-field="summary">{{ c.summary }}</p>
+            <div class="case-foot">
+              <ul class="chips chips--sm">{% for tech in c.stack %}<li>{{ tech }}</li>{% endfor %}</ul>
+              <div class="case-links">
+                {% if c.live_url %}
+                <a href="{{ c.live_url }}" target="_blank" rel="noopener" class="link-arrow">
+                  <span data-i18n="work_visit_site">{{ t.work_visit_site }}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+                {% endif %}
+                <a href="{{ lp }}/blog/{{ c.slug }}/" class="link-arrow link-arrow--muted">
+                  <span data-i18n="work_read_story">{{ t.work_read_story }}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                </a>
               </div>
             </div>
           </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
 
-          <!-- Member 2 -->
-          <div class="member-card anim-child">
-            <span class="mc-index">02</span>
-            <div class="mc-photo-wrap">
-              <img src="{% static 'images/semyon.webp' %}" alt="Semyon Shuchkin" class="mc-photo" loading="lazy">
+  <section class="section" id="builder">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow" data-i18n="bld_kicker">{{ t.bld_kicker }}</span>
+        <h2 class="section-title" data-i18n="bld_title">{{ t.bld_title }}</h2>
+        <p class="section-sub" data-i18n="bld_subtitle">{{ t.bld_subtitle }}</p>
+      </header>
+
+      <div class="builder reveal">
+        <div class="builder-panel link-next">
+          <div class="builder-options" role="group" aria-label="Modules">
+            <button type="button" class="mod-toggle" data-mod="web" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_web">{{ t.bld_mod_web }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="bot" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_bot">{{ t.bld_mod_bot }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="app" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_app">{{ t.bld_mod_app }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="ai" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_ai">{{ t.bld_mod_ai }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="crm" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_crm">{{ t.bld_mod_crm }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="pay" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_pay">{{ t.bld_mod_pay }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="ui" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_ui">{{ t.bld_mod_ui }}</span>
+            </button>
+            <button type="button" class="mod-toggle" data-mod="i18n" aria-pressed="false">
+              <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+              <span data-i18n="bld_mod_i18n">{{ t.bld_mod_i18n }}</span>
+            </button>
+          </div>
+
+          <div class="builder-summary" aria-live="polite">
+            <div>
+              <span class="summary-label" data-i18n="bld_time_label">{{ t.bld_time_label }}</span>
+              <strong class="summary-value" id="bldDaysVal">21 {% if lang == 'ru' %}день{% else %}{{ t.bld_days_unit }}{% endif %}</strong>
             </div>
-            <div class="mc-overlay"></div>
-            <div class="mc-info">
-              <div class="mc-meta">
-                <h3 class="mc-name">Semyon Shuchkin</h3>
-                <p class="mc-role">CEO & Tech Entrepreneur</p>
+            <div>
+              <span class="summary-label" data-i18n="bld_nodes_label">{{ t.bld_nodes_label }}</span>
+              <strong class="summary-value" id="bldCountVal">4</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="bldApplyBtn">
+            <span data-i18n="bld_apply_btn">{{ t.bld_apply_btn }}</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="builder-graph">
+          <canvas id="builderGraphCanvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="process">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow" data-i18n="proc_kicker">{{ t.proc_kicker }}</span>
+        <h2 class="section-title" data-i18n="proc_title">{{ t.proc_title }}</h2>
+        <p class="section-sub" data-i18n="proc_subtitle">{{ t.proc_subtitle }}</p>
+      </header>
+
+      <div class="flow">
+        <p class="flow-prompt reveal">“<span data-i18n="proc_prompt">{{ t.proc_prompt }}</span>”</p>
+        <div class="flow-dash" aria-hidden="true"></div>
+        <div class="flow-card reveal">
+          <p class="mono-label" data-i18n="proc_stage_a">{{ t.proc_stage_a }}</p>
+          <ol class="flow-tiles">
+            <li class="flow-tile">
+              <span class="flow-num" aria-hidden="true">01</span>
+              <h3 data-i18n="proc_1_title">{{ t.proc_1_title }}</h3>
+              <p data-i18n="proc_1_desc">{{ t.proc_1_desc }}</p>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-num" aria-hidden="true">02</span>
+              <h3 data-i18n="proc_2_title">{{ t.proc_2_title }}</h3>
+              <p data-i18n="proc_2_desc">{{ t.proc_2_desc }}</p>
+            </li>
+          </ol>
+        </div>
+        <div class="flow-loop" aria-hidden="true">
+          <span class="flow-loop-line"></span>
+          <span class="flow-loop-pill">↺ <span data-i18n="proc_loop">{{ t.proc_loop }}</span></span>
+        </div>
+        <div class="flow-card flow-card--dark reveal">
+          <p class="mono-label" data-i18n="proc_stage_b">{{ t.proc_stage_b }}</p>
+          <ol class="flow-tiles" start="3">
+            <li class="flow-tile">
+              <span class="flow-num" aria-hidden="true">03</span>
+              <h3 data-i18n="proc_3_title">{{ t.proc_3_title }}</h3>
+              <p data-i18n="proc_3_desc">{{ t.proc_3_desc }}</p>
+            </li>
+            <li class="flow-tile">
+              <span class="flow-num" aria-hidden="true">04</span>
+              <h3 data-i18n="proc_4_title">{{ t.proc_4_title }}</h3>
+              <p data-i18n="proc_4_desc">{{ t.proc_4_desc }}</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="team">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow" data-i18n="team_kicker">{{ t.team_kicker }}</span>
+        <h2 class="section-title" data-i18n="team_title">{{ t.team_title }}</h2>
+        <p class="section-sub" data-i18n="team_subtitle">{{ t.team_subtitle }}</p>
+      </header>
+
+      <div class="team">
+        <article class="member reveal">
+          <div class="member-photo"><img src="{% static 'images/semyon.webp' %}" alt="Semyon Shuchkin" loading="lazy" width="1200" height="800"/></div>
+          <div class="member-body">
+            <h3 class="member-name">Semyon Shuchkin</h3>
+            <p class="member-role" data-i18n="role_semyon">{{ t.role_semyon }}</p>
+            <p class="member-bio" data-i18n="bio_semyon">{{ t.bio_semyon }}</p>
+            <div class="member-foot">
+              <ul class="chips chips--sm"><li>CEO</li><li>Python</li><li>C++</li></ul>
+              <div class="member-social">
+                <a href="https://github.com/SeedyROLL" target="_blank" rel="noopener" class="social-btn social-btn--sm" aria-label="Semyon Shuchkin — GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+                <a href="https://t.me/Nihilist_13" target="_blank" rel="noopener" class="social-btn social-btn--sm" aria-label="Semyon Shuchkin — Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66 18.9 19a1.1 1.1 0 0 1-1.62.72l-4.6-3.4-2.3 2.2a.6.6 0 0 1-.98-.3l-.86-3.98L4.4 12.8c-.98-.36-.98-1.74.02-2.06L20.5 3.4c.86-.3 1.66.42 1.44 1.26ZM9.84 13.98l.53 2.47 1.07-1.03 5.38-5.92-6.98 4.48Z"/></svg></a>
               </div>
-              <div class="mc-detail">
-                <div class="mc-tech">
-                  <span>Business</span><span>Python</span><span>C++</span>
-                </div>
-                <div class="mc-links">
-                  <a href="https://github.com/SeedyROLL" target="_blank" rel="noopener" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                  </a>
-                  <a href="https://t.me/Nihilist_13" target="_blank" rel="noopener" aria-label="Telegram">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                  </a>
-                </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="member reveal">
+          <div class="member-photo"><img src="{% static 'images/Azamat.webp' %}" alt="Azamat Dúysenbaev" loading="lazy" width="1200" height="800"/></div>
+          <div class="member-body">
+            <h3 class="member-name">Azamat Dúysenbaev</h3>
+            <p class="member-role" data-i18n="role_azamat">{{ t.role_azamat }}</p>
+            <p class="member-bio" data-i18n="bio_azamat">{{ t.bio_azamat }}</p>
+            <div class="member-foot">
+              <ul class="chips chips--sm"><li>Python</li><li>Django</li><li>AI</li></ul>
+              <div class="member-social">
+                <a href="https://github.com/aza4k" target="_blank" rel="noopener" class="social-btn social-btn--sm" aria-label="Azamat Dúysenbaev — GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+                <a href="https://t.me/thedurev" target="_blank" rel="noopener" class="social-btn social-btn--sm" aria-label="Azamat Dúysenbaev — Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66 18.9 19a1.1 1.1 0 0 1-1.62.72l-4.6-3.4-2.3 2.2a.6.6 0 0 1-.98-.3l-.86-3.98L4.4 12.8c-.98-.36-.98-1.74.02-2.06L20.5 3.4c.86-.3 1.66.42 1.44 1.26ZM9.84 13.98l.53 2.47 1.07-1.03 5.38-5.92-6.98 4.48Z"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="member reveal">
+          <div class="member-photo"><img src="{% static 'images/Salamt.webp' %}" alt="Salamat Perdebaev" loading="lazy" width="640" height="640"/></div>
+          <div class="member-body">
+            <h3 class="member-name">Salamat Perdebaev</h3>
+            <p class="member-role" data-i18n="role_salamat">{{ t.role_salamat }}</p>
+            <p class="member-bio" data-i18n="bio_salamat">{{ t.bio_salamat }}</p>
+            <div class="member-foot">
+              <ul class="chips chips--sm"><li>Figma</li><li>UI/UX</li><li>Branding</li></ul>
+              <div class="member-social">
+                <a href="https://t.me/Perdebaev_design" target="_blank" rel="noopener" class="social-btn social-btn--sm" aria-label="Salamat Perdebaev — Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66 18.9 19a1.1 1.1 0 0 1-1.62.72l-4.6-3.4-2.3 2.2a.6.6 0 0 1-.98-.3l-.86-3.98L4.4 12.8c-.98-.36-.98-1.74.02-2.06L20.5 3.4c.86-.3 1.66.42 1.44 1.26ZM9.84 13.98l.53 2.47 1.07-1.03 5.38-5.92-6.98 4.48Z"/></svg></a>
+                <a href="https://www.behance.net/perdebevs" target="_blank" rel="noopener" class="social-btn social-btn--sm" aria-label="Salamat Perdebaev — Behance"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 11.3c.9-.4 1.5-1.2 1.5-2.4C9.7 6.6 8 6 6 6H1v12h5.2c2.1 0 4.1-1 4.1-3.4 0-1.5-.7-2.6-2.1-3.3ZM3.3 8h2.2c.9 0 1.7.2 1.7 1.2 0 .9-.6 1.3-1.5 1.3H3.3V8Zm2.5 8H3.3v-3.3h2.6c1.1 0 1.8.5 1.8 1.6 0 1.2-.8 1.7-1.9 1.7ZM15.5 7.4h5V6h-5v1.4Zm6.5 6.3c0-2.6-1.5-4.7-4.2-4.7-2.6 0-4.4 2-4.4 4.6 0 2.7 1.7 4.5 4.4 4.5 2 0 3.3-.9 4-2.9h-2c-.2.7-1.1 1.1-1.9 1.1-1.3 0-2-.8-2-2.1H22v-.5Zm-6.1-.9c.1-1.1.8-1.8 1.9-1.8 1.1 0 1.7.7 1.8 1.8h-3.7Z"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="journal">
+    <div class="container">
+      <div class="section-head section-head--row reveal">
+        <div>
+          <span class="eyebrow" data-i18n="blog_kicker">{{ t.blog_kicker }}</span>
+          <h2 class="section-title" data-i18n="blog_title">{{ t.blog_title }}</h2>
+        </div>
+        <a href="{{ lp }}/blog/" class="btn btn-ghost">
+          <span data-i18n="blog_view_all">{{ t.blog_view_all }}</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="post-grid">
+        {% for p in posts|slice:":3" %}
+          {% include "partials/post_card.html" with p=p %}
+        {% empty %}
+          <p class="empty-state" data-i18n="blog_empty">{{ t.blog_empty }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="container contact-grid">
+      <div class="contact-info link-next reveal">
+        <span class="eyebrow" data-i18n="contact_kicker">{{ t.contact_kicker }}</span>
+        <h2 class="section-title" data-i18n="contact_title">{{ t.contact_title }}</h2>
+        <p class="section-sub" data-i18n="contact_subtitle">{{ t.contact_subtitle }}</p>
+
+        <ul class="channels">
+          <li>
+            <a href="tel:+998913911801" class="channel">
+              <span class="channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              <span><span class="channel-label" data-i18n="contact_phone_label">{{ t.contact_phone_label }}</span><strong>+998 91 391 18 01</strong></span>
+            </a>
+          </li>
+          <li>
+            <a href="https://t.me/fundevuz" target="_blank" rel="noopener" class="channel">
+              <span class="channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></span>
+              <span><span class="channel-label" data-i18n="contact_tg_label">{{ t.contact_tg_label }}</span><strong>@fundevuz</strong></span>
+            </a>
+          </li>
+          <li>
+            <div class="channel">
+              <span class="channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <span><span class="channel-label" data-i18n="contact_loc_label">{{ t.contact_loc_label }}</span><strong data-i18n="contact_loc_val">{{ t.contact_loc_val }}</strong></span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="social-row">{% include "partials/social_links.html" %}</div>
+      </div>
+
+      <div class="form-card reveal">
+        <h3 class="form-title" data-i18n="form_title">{{ t.form_title }}</h3>
+        <form id="projectBriefForm" action="{% url 'submit_inquiry' %}" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="lang" id="formLangInput" value="{{ lang }}"/>
+          <div class="hp-field" aria-hidden="true">
+            <label for="fWebsite">Website</label>
+            <input type="text" id="fWebsite" name="website" tabindex="-1" autocomplete="off"/>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="fName"><span data-i18n="form_name_label">{{ t.form_name_label }}</span> <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="fName" name="name" required autocomplete="name" maxlength="120" placeholder="{{ t.form_name_ph }}" data-i18n-placeholder="form_name_ph"/>
+            </div>
+            <div class="field">
+              <label for="fContact"><span data-i18n="form_contact_label">{{ t.form_contact_label }}</span> <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="fContact" name="contact" required autocomplete="tel" maxlength="160" placeholder="{{ t.form_contact_ph }}" data-i18n-placeholder="form_contact_ph"/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="fCompany" data-i18n="form_company_label">{{ t.form_company_label }}</label>
+              <input type="text" id="fCompany" name="company" autocomplete="organization" maxlength="120" placeholder="{{ t.form_company_ph }}" data-i18n-placeholder="form_company_ph"/>
+            </div>
+            <div class="field">
+              <label for="fService" data-i18n="form_service_label">{{ t.form_service_label }}</label>
+              <div class="select-wrap">
+                <select id="fService" name="service">
+                  <option value="Website / CRM" data-i18n="form_srv_opt_1">{{ t.form_srv_opt_1 }}</option>
+                  <option value="Telegram Bot / AI" data-i18n="form_srv_opt_2">{{ t.form_srv_opt_2 }}</option>
+                  <option value="Mobile App" data-i18n="form_srv_opt_3">{{ t.form_srv_opt_3 }}</option>
+                  <option value="UI/UX & Branding" data-i18n="form_srv_opt_4">{{ t.form_srv_opt_4 }}</option>
+                  <option value="Custom Bundle" data-i18n="form_srv_opt_5">{{ t.form_srv_opt_5 }}</option>
+                </select>
               </div>
             </div>
           </div>
 
-          <!-- Member 3 -->
-          <div class="member-card anim-child">
-            <span class="mc-index">03</span>
-            <div class="mc-photo-wrap">
-              <img src="{% static 'images/Salamt.webp' %}" alt="Salamat Perdebaev" class="mc-photo" loading="lazy">
-            </div>
-            <div class="mc-overlay"></div>
-            <div class="mc-info">
-              <div class="mc-meta">
-                <h3 class="mc-name">Salamat Perdebaev</h3>
-                <p class="mc-role">Graphic Designer</p>
-              </div>
-              <div class="mc-detail">
-                <div class="mc-tech">
-                  <span>Figma</span><span>Branding</span><span>UI/UX</span>
-                </div>
-                <div class="mc-links">
-                  <a href="https://t.me/Perdebaev_design" target="_blank" rel="noopener" aria-label="Telegram">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                  </a>
-                  <a href="https://www.behance.net/perdebevs" target="_blank" rel="noopener" aria-label="Behance">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.938 4.503c.702 0 1.34.06 1.92.188.577.13 1.07.33 1.485.61.41.28.733.65.96 1.12.225.47.34 1.05.34 1.73 0 .74-.17 1.36-.507 1.86-.338.5-.837.9-1.502 1.22.906.26 1.576.72 2.022 1.37.448.66.672 1.45.672 2.36 0 .75-.15 1.42-.44 2-.296.58-.7 1.06-1.22 1.44-.52.38-1.12.66-1.81.83-.69.18-1.41.26-2.16.26H0v-15h6.938zm-.36 6.06c.6 0 1.1-.16 1.48-.48.39-.32.58-.79.58-1.39 0-.34-.07-.63-.2-.87-.13-.24-.32-.43-.55-.57-.23-.14-.5-.24-.8-.29a4.6 4.6 0 00-.94-.09H3.19v3.7h3.39zm.18 6.38c.36 0 .7-.04 1.01-.13.31-.09.58-.22.82-.4.23-.17.42-.39.55-.67.13-.28.2-.61.2-1s-.08-.71-.24-.99c-.16-.28-.37-.5-.64-.67-.27-.16-.58-.28-.93-.35a5.16 5.16 0 00-1.09-.1H3.19v4.31h3.5zm10.3-3.19c.26.48.7.72 1.32.72.42 0 .78-.12 1.06-.34.28-.22.46-.47.53-.74h2.35c-.38 1.2-.95 2.05-1.7 2.56-.75.5-1.66.76-2.72.76-.75 0-1.43-.13-2.03-.38-.6-.26-1.12-.62-1.54-1.08-.42-.47-.74-1.02-.97-1.65-.23-.63-.35-1.32-.35-2.07 0-.73.12-1.41.35-2.03.24-.62.57-1.16 1-1.63.42-.46.93-.83 1.53-1.08.6-.26 1.27-.39 2-.39.82 0 1.54.15 2.14.46.6.31 1.1.73 1.49 1.26.4.53.68 1.14.86 1.83.17.69.24 1.42.2 2.19h-7.08c-.02.69.17 1.34.49 1.81zm2.34-4.66c-.2-.42-.6-.7-1.17-.7-.36 0-.66.08-.89.23-.23.15-.42.34-.55.56-.13.22-.22.46-.28.71a3.97 3.97 0 00-.1.66h4.05c-.05-.53-.19-1.04-.46-1.46h-.6zM15.6 4.86h4.97v1.4H15.6V4.86z"/></svg>
-                  </a>
-                </div>
-              </div>
-            </div>
+          <div class="field">
+            <label for="fMessage"><span data-i18n="form_msg_label">{{ t.form_msg_label }}</span> <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="fMessage" name="message" required rows="4" maxlength="3000" placeholder="{{ t.form_msg_ph }}" data-i18n-placeholder="form_msg_ph"></textarea>
           </div>
 
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="briefSubmitBtn">
+            <span data-i18n="form_submit">{{ t.form_submit }}</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+          </button>
 
-
-        </div>
+          <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+        </form>
       </div>
-    </section>
+    </div>
+  </section>
+{% endblock %}
 
-    <!-- 3. BLOG -->
-    <section class="section s-blog" id="s-blog" data-index="3">
-      <canvas class="section-canvas" id="blogCanvas"></canvas>
-      <div class="section-bg-glow" style="--section-index: 3;">
-        <div class="bg-blob blob-blog-1"></div>
-        <div class="bg-blob blob-blog-2"></div>
-      </div>
-      <div class="blog-body">
-        <div class="blog-header anim-child">
-          <div class="blog-header-text">
-            <div class="label">Our Journal</div>
-            <h2 class="blog-title">Latest <span class="accent">insights</span></h2>
-          </div>
-          <a href="{% url 'all_posts' %}" class="blog-view-all">
-            <span>View All Posts</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
-        </div>
-
-        <div class="blog-grid">
-          {% for post in posts %}
-          <div class="blog-card anim-child">
-            <span class="bc-index">{{ forloop.counter|stringformat:"02d" }}</span>
-            <div class="bc-thumbnail">
-              {% if post.thumbnail %}
-                <img src="{{ post.thumbnail.url }}" alt="{{ post.title }}" loading="lazy">
-              {% else %}
-                <div class="bc-placeholder"></div>
-              {% endif %}
-            </div>
-            <div class="bc-content">
-              <span class="bc-date">{{ post.created_at|date:"M d, Y" }}</span>
-              <h3 class="bc-title">{{ post.title }}</h3>
-              <p class="bc-excerpt">{{ post.excerpt|striptags }}</p>
-              <a href="{% url 'post_detail' post.slug %}" class="bc-link" aria-label="Read more about {{ post.title }}">
-                <span>Read Full Story</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="7" y1="17" x2="17" y2="7"></line>
-                  <polyline points="7 7 17 7 17 17"></polyline>
-                </svg>
-              </a>
-            </div>
-          </div>
-          {% empty %}
-          <p class="blog-empty anim-child">No posts yet. Stay tuned!</p>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. CONTACT -->
-    <section class="section s-contact" id="s-contact" data-index="4">
-      <canvas class="section-canvas" id="contactCanvas"></canvas>
-      <div class="section-bg-glow" style="--section-index: 4;">
-        <div class="bg-blob blob-contact-1"></div>
-        <div class="bg-blob blob-contact-2"></div>
-      </div>
-      <div class="contact-body">
-        <div class="label anim-child">Get in touch</div>
-        <h2 class="contact-heading anim-child">Have an idea?<br/>Let's build it together.</h2>
-        
-        <div class="contact-options anim-child">
-          <a href="tel:+998913911801" class="contact-link phone">
-            <span>Call us directly</span>
-            <strong>+998 91 391 18 01</strong>
-          </a>
-          <a href="https://t.me/fundevuz" target="_blank" rel="noopener" class="contact-link tg">
-            <span>Message on Telegram</span>
-            <strong>@fundevuz</strong>
-          </a>
-        </div>
-        
-        <p class="contact-note anim-child">Reach out today — we offer free consultations, product strategy audits, and transparent scope estimations.</p>
-      </div>
-      <footer class="footer">
-        <span>© 2026 fundev</span>
-        <span>Premium IT Company & Software Engineering Team</span>
-      </footer>
-    </section>
-
-    </div><!-- /scroll-track -->
-  </div><!-- /scroll-container -->
-
-  <script src="{% static 'script.js' %}" defer></script>
-</body>
-</html>

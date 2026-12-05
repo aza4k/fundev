@@ -1,0 +1,28 @@
+{% load static %}
+<article class="post-card{% if featured %} post-card--featured{% endif %} reveal" data-post-id="{{ p.id }}">
+  <a href="{{ p.url }}" class="post-media" tabindex="-1" aria-hidden="true">
+    {% if p.thumbnail_url %}
+      <img src="{{ p.thumbnail_url }}" alt="" loading="lazy"/>
+    {% elif p.static_cover %}
+      <img src="{% static p.static_cover %}" alt="" loading="lazy" width="1280" height="720"/>
+    {% else %}
+      <img src="{% static 'images/projects/brand-purple.webp' %}" alt="" loading="lazy" width="1280" height="720"/>
+    {% endif %}
+  </a>
+  <div class="post-body">
+    <div class="post-meta">
+      <span class="badge" data-post-field="category">{{ p.category }}</span>
+      <time datetime="{{ p.date|date:'Y-m-d' }}">{{ p.date|date:"d.m.Y" }}</time>
+      <span class="dot" aria-hidden="true"></span>
+      <span>{{ p.read_time }} <span data-i18n="blog_min_read">{{ t.blog_min_read }}</span></span>
+    </div>
+    {% if featured %}<h2 class="post-title">{% else %}<h3 class="post-title">{% endif %}
+      <a href="{{ p.url }}" data-post-field="title">{{ p.title }}</a>
+    {% if featured %}</h2>{% else %}</h3>{% endif %}
+    <p class="post-excerpt" data-post-field="excerpt">{{ p.excerpt|striptags }}</p>
+    <span class="link-arrow" aria-hidden="true">
+      <span data-i18n="blog_read_more">{{ t.blog_read_more }}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </span>
+  </div>
+</article>

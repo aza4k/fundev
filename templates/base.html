@@ -1,0 +1,125 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ t.html_lang }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#fbfaf7"/>
+  <title>{% block title %}{{ t.meta_title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ t.meta_desc }}{% endblock %}"/>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+  {% for name, value in site_verification %}<meta name="{{ name }}" content="{{ value }}"/>
+  {% endfor %}<meta property="og:site_name" content="FunDev"/>
+  {% for code, locale in og_locales.items %}{% if code == lang %}<meta property="og:locale" content="{{ locale }}"/>{% else %}<meta property="og:locale:alternate" content="{{ locale }}"/>{% endif %}
+  {% endfor %}{% block seo %}{% endblock %}
+  <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt"/>
+  {% if schema_json %}<script type="application/ld+json">{{ schema_json|safe }}</script>{% endif %}
+  <link rel="icon" type="image/png" href="{% static 'images/brand/favicon.png' %}"/>
+  <link rel="apple-touch-icon" href="{% static 'images/brand/favicon.png' %}"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'style.css' %}?v=2029.2"/>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="{% block body_class %}{% endblock %}{% if festive %} is-festive{% endif %}">
+  <a class="skip-link" href="#main">{% if lang == 'ru' %}К содержимому{% elif lang == 'en' %}Skip to content{% else %}Asosiy qismga o‘tish{% endif %}</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="{% block home_href %}{{ lp }}/{% endblock %}" class="brand" aria-label="FunDev">
+        {% include "partials/brand_wordmark.html" %}
+      </a>
+
+      <nav class="nav" aria-label="Main">
+        {% with p=nav_base %}
+        <a href="{{ p }}#services" class="nav-link" data-i18n="nav_services">{{ t.nav_services }}</a>
+        <a href="{{ p }}#work" class="nav-link" data-i18n="nav_work">{{ t.nav_work }}</a>
+        <a href="{{ p }}#builder" class="nav-link" data-i18n="nav_builder">{{ t.nav_builder }}</a>
+        <a href="{{ p }}#team" class="nav-link" data-i18n="nav_team">{{ t.nav_team }}</a>
+        <a href="{{ lp }}/blog/" class="nav-link{% if active_nav == 'journal' %} is-active{% endif %}" data-nav="journal" data-i18n="nav_journal">{{ t.nav_journal }}</a>
+        {% endwith %}
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn{% if lang == 'uz' %} is-active{% endif %}" data-lang="uz" aria-pressed="{% if lang == 'uz' %}true{% else %}false{% endif %}">UZ</button>
+          <button type="button" class="lang-btn{% if lang == 'ru' %} is-active{% endif %}" data-lang="ru" aria-pressed="{% if lang == 'ru' %}true{% else %}false{% endif %}">RU</button>
+          <button type="button" class="lang-btn{% if lang == 'en' %} is-active{% endif %}" data-lang="en" aria-pressed="{% if lang == 'en' %}true{% else %}false{% endif %}">EN</button>
+        </div>
+        <a href="{{ nav_base }}#contact" class="btn btn-primary btn-sm header-cta">
+          <span data-i18n="nav_cta">{{ t.nav_cta }}</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-controls="mobileMenu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    {% if festive %}{% include "partials/festive.html" %}{% endif %}
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <nav class="container mobile-menu-inner" aria-label="Mobile">
+      {% with p=nav_base %}
+      <a href="{{ p }}#services" data-i18n="nav_services">{{ t.nav_services }}</a>
+      <a href="{{ p }}#work" data-i18n="nav_work">{{ t.nav_work }}</a>
+      <a href="{{ p }}#builder" data-i18n="nav_builder">{{ t.nav_builder }}</a>
+      <a href="{{ p }}#team" data-i18n="nav_team">{{ t.nav_team }}</a>
+      <a href="{{ lp }}/blog/" data-i18n="nav_journal">{{ t.nav_journal }}</a>
+      <a href="{{ p }}#contact" data-i18n="nav_contact">{{ t.nav_contact }}</a>
+      {% endwith %}
+      <a href="{{ nav_base }}#contact" class="btn btn-primary btn-block">
+        <span data-i18n="nav_cta">{{ t.nav_cta }}</span>
+      </a>
+    </nav>
+  </div>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="{{ lp }}/" class="brand" aria-label="FunDev">
+            {% include "partials/brand_wordmark.html" %}
+          </a>
+          <p data-i18n="footer_tagline">{{ t.footer_tagline }}</p>
+          <p class="footer-wish" data-i18n="footer_ny_wish">{{ t.footer_ny_wish }}</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Footer">
+          {% with p=nav_base %}
+          <a href="{{ p }}#services" data-i18n="nav_services">{{ t.nav_services }}</a>
+          <a href="{{ p }}#work" data-i18n="nav_work">{{ t.nav_work }}</a>
+          <a href="{{ p }}#team" data-i18n="nav_team">{{ t.nav_team }}</a>
+          <a href="{{ lp }}/blog/" data-i18n="nav_journal">{{ t.nav_journal }}</a>
+          {% endwith %}
+        </nav>
+
+        <div class="footer-col">
+          <a href="tel:+998913911801">+998 91 391 18 01</a>
+          <a href="https://t.me/fundevuz" target="_blank" rel="noopener">@fundevuz</a>
+          <span data-i18n="contact_loc_val">{{ t.contact_loc_val }}</span>
+        </div>
+
+        <div class="footer-social">
+          {% include "partials/social_links.html" %}
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer_rights">{{ t.footer_rights }}</span>
+        <a href="#main" class="to-top" aria-label="Top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script id="i18nBundle" type="application/json">{{ i18n_bundle_json|safe }}</script>
+  <script src="{% static 'script.js' %}?v=2029.2" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

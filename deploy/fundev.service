@@ -1,5 +1,5 @@
 [Unit]
-Description=Gunicorn daemon for fundev.uz Django site
+Description=Gunicorn daemon for fundev.uz
 After=network.target
 
 [Service]
@@ -10,12 +10,24 @@ ExecStart=/var/www/fundev/venv/bin/gunicorn \
     --access-logfile - \
     --error-logfile - \
     --workers 3 \
+    --timeout 30 \
+    --umask 007 \
     --bind unix:/var/www/fundev/fundev.sock \
     studio.wsgi:application
 Restart=always
 RestartSec=5
 KillMode=mixed
 TimeoutStopSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
 
 [Install]
 WantedBy=multi-user.target
